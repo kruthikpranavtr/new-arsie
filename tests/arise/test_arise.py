@@ -1,0 +1,51 @@
+from pathlib import Path
+
+from openjarvis.arise.brain import split_reply
+from openjarvis.arise.monitor import check
+from openjarvis.arise.relay import relay
+from openjarvis.arise.voice import heard_wake_word
+
+
+def test_wake_word():
+    assert heard_wake_word("Arise!")
+    assert heard_wake_word("a rise")
+    assert heard_wake_word("அரைஸ்")
+    assert not heard_wake_word("sunrise and prices")
+
+
+def test_split_reply():
+    assert split_reply("SHOW: Seri\nSAY: சரி") == ("Seri", "சரி")
+    assert split_reply("Seri") == ("Seri", "Seri")
+
+
+def test_monitor_alerts():
+    stats = {"cpu": 95, "ram": 40, "disk": 50, "battery": 10, "plugged": False}
+    assert [a.key for a in check(stats)] == ["cpu", "battery"]
+    stats.update(cpu=5, plugged=True)
+    assert check(stats) == []
+
+
+def test_relay_stops_on_done(tmp_path: Path):
+    plans = iter(["write tests", "DONE"])
+    ran = []
+    steps = relay(
+        "goal",
+        tmp_path,
+        plan=lambda _: next(plans),
+        approve=lambda _: True,
+        run=lambda prompt, _: ran.append(prompt) or "ok",
+        log_dir=tmp_path,
+    )
+    assert steps == 1 and ran == ["write tests"]
+
+
+def test_relay_needs_approval(tmp_path: Path):
+    steps = relay(
+        "goal",
+        tmp_path,
+        plan=lambda _: "do it",
+        approve=lambda _: False,
+        run=lambda *_: (_ for _ in ()).throw(AssertionError("ran")),
+        log_dir=tmp_path,
+    )
+    assert steps == 0
