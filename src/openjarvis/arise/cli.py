@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import time
+import webbrowser
 from pathlib import Path
 
 import click
@@ -12,6 +13,44 @@ from rich.markup import escape
 
 console = Console()
 _STOP = ("stop arise", "arise stop", "bye arise", "போதும்", "nirutthu")
+
+
+def _run_command(text: str, voice) -> bool:
+    """Handle mail and WhatsApp requests without asking the model."""
+    if "whatsapp" in text or "வாட்ஸ்" in text:
+        webbrowser.open("https://web.whatsapp.com")
+        console.print("[bold]Arise:[/bold] WhatsApp open panren.")
+        voice.say("WhatsApp open பண்றேன்.", console)
+        return True
+    if "mail" in text or "மெயில்" in text:
+        _announce_mail(voice)
+        return True
+    return False
+
+
+def _announce_mail(voice, seen: set[str] | None = None) -> None:
+    """Show unread mail; with *seen*, only messages not announced before."""
+    from openjarvis.arise import mail
+
+    if not mail.configured():
+        if seen is None:
+            console.print("Mail setup illa. ARISE.md paarunga.")
+        return
+    try:
+        messages = mail.unread()
+    except Exception as exc:
+        console.print(f"[red]Mail check mudiyala: {escape(str(exc))}[/red]")
+        return
+    if seen is not None:
+        messages = [item for item in messages if item[0] not in seen]
+        seen.update(item[0] for item in messages)
+    elif not messages:
+        console.print("[bold]Arise:[/bold] Pudhu mail edhuvum illa.")
+    for _, sender, subject in messages:
+        line = f"{sender}: {subject}"
+        console.print(f"[bold]Mail[/bold] {escape(line)}")
+        if voice:
+            voice.say(line, console)
 
 
 @click.group(help="Arise - Tanglish voice assistant")
@@ -37,6 +76,9 @@ def listen(model: str | None) -> None:
             if not text:
                 break
             console.print(f"You: {escape(text)}")
+            if not any(word in text.lower() for word in _STOP):
+                if _run_command(text.lower(), voice):
+                    continue
             if any(word in text.lower() for word in _STOP):
                 break
             try:
@@ -48,11 +90,12 @@ def listen(model: str | None) -> None:
             voice.say(say, console)
 
 
-@cli.command(help="Watch CPU, RAM, disk and battery.")
+@cli.command(help="Watch CPU, RAM, disk, battery, internet and mail.")
 @click.option("--every", default=30, show_default=True, help="Seconds between checks.")
 @click.option("--quiet", is_flag=True, help="Print alerts without speaking.")
 def monitor(every: int, quiet: bool) -> None:
     from openjarvis.arise.monitor import check, read_stats, top_memory_processes
+    from openjarvis.arise.resilience import online
 
     voice = None
     if not quiet:
@@ -61,7 +104,15 @@ def monitor(every: int, quiet: bool) -> None:
         voice = Voice()
     last: dict[str, float] = {}
     console.print("[cyan]System-a paathutu irukken. Niruthha Ctrl+C.[/cyan]")
+    seen: set[str] = set()
+    connected = True
     while True:
+        now = online()
+        if now != connected:
+            connected = now
+            console.print("Internet vandhuduchu." if now else "Internet poiduchu.")
+        if now:
+            _announce_mail(voice, seen)
         for alert in check(read_stats()):
             if time.monotonic() - last.get(alert.key, -1e9) < 600:
                 continue
@@ -97,7 +148,12 @@ def auto(goal: str, project: Path, rounds: int, model: str | None, yes: bool) ->
         return yes or click.confirm("Claude Code-ku anuppava?", default=False)
 
     done = relay(
-        goal, project.resolve(), plan=brain.complete, approve=approve, rounds=rounds
+        goal,
+        project.resolve(),
+        plan=brain.complete,
+        approve=approve,
+        rounds=rounds,
+        notify=console.print,
     )
     console.print(
         f"[green]{done} step mudinjadhu. Report: ~/.openjarvis/arise-reports[/green]"

@@ -1,8 +1,11 @@
 from pathlib import Path
 
+import pytest
+
 from openjarvis.arise.brain import split_reply
 from openjarvis.arise.monitor import check
 from openjarvis.arise.relay import relay
+from openjarvis.arise.resilience import keep_trying
 from openjarvis.arise.voice import heard_wake_word
 
 
@@ -49,3 +52,36 @@ def test_relay_needs_approval(tmp_path: Path):
         log_dir=tmp_path,
     )
     assert steps == 0
+
+
+def test_keep_trying_waits_for_internet():
+    states = iter([False, False, True])
+    calls = []
+
+    def call(interrupted):
+        calls.append(interrupted)
+        if len(calls) == 1:
+            raise RuntimeError("connection reset")
+        return "ok"
+
+    result = keep_trying(
+        call,
+        notify=lambda _: None,
+        is_online=lambda: next(states),
+        sleep=lambda _: None,
+    )
+    assert result == "ok" and calls == [False, True]
+
+
+def test_keep_trying_usage_limit_and_other_errors():
+    waits = []
+    errors = iter([RuntimeError("usage limit reached"), ValueError("bad")])
+
+    def call(_):
+        raise next(errors)
+
+    with pytest.raises(ValueError):
+        keep_trying(
+            call, notify=lambda _: None, is_online=lambda: True, sleep=waits.append
+        )
+    assert waits == [1800]

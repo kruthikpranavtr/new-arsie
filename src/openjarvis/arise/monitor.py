@@ -60,6 +60,11 @@ def check(stats: dict) -> list[Alert]:
                 "Battery கம்மியா இருக்கு. Charger போடுங்க.",
             )
         )
+    if stats["battery"] is not None and stats["battery"] >= 80 and stats["plugged"]:
+        text = f"Battery {stats['battery']:.0f}%. Charger eduthudunga."
+        alerts.append(
+            Alert("charged", text, "Battery charge ஆகிடுச்சு. Charger எடுத்துடுங்க.")
+        )
     return alerts
 
 
