@@ -6,7 +6,7 @@ Arise is built on [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (Apach
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), Python 3.11+, Node.js 22+ and [Ollama](https://ollama.com/) (or another model server).
+You need [uv](https://docs.astral.sh/uv/), Python 3.11+, Node.js 22.22+ and [Ollama](https://ollama.com/) (or another model server). The web app also needs npm 11.19 or newer, which Node 22 does not ship with: run `npm install -g npm@11` once.
 
 ```bash
 git clone https://github.com/kruthikpranavtr/new-arsie.git

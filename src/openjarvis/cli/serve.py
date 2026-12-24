@@ -1,3 +1,4 @@
+# Modified for Arise from OpenJarvis (Apache-2.0).
 """``jarvis serve`` — OpenAI-compatible API server."""
 
 from __future__ import annotations
@@ -803,7 +804,7 @@ def serve(
     )
 
     console.print(
-        f"[green]Starting OpenJarvis API server[/green]\n"
+        f"[green]Starting Arise API server[/green]\n"
         f"  Engine: [cyan]{engine_name}[/cyan]\n"
         f"  Model:  [cyan]{model_name}[/cyan]\n"
         f"  Agent:  [cyan]{agent_key or 'none'}[/cyan]\n"
