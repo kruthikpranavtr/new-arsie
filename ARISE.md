@@ -12,6 +12,8 @@ Tanglish voice assistant built on [OpenJarvis](https://github.com/open-jarvis/Op
        uv pip install edge-tts
        ollama pull qwen3:8b
 
+If you use another local engine, set `ARISE_ENGINE` (default `ollama`).
+
 ## Run
 
        uv run --no-sync arise listen

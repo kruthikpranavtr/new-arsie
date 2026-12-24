@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
 
-from openjarvis.arise.privacy import require_local
+from openjarvis.arise.privacy import cloud_allowed, require_local
 from openjarvis.core.types import Message, Role
 
 SYSTEM_PROMPT = """You are Arise, a voice assistant running on the user's laptop.
@@ -38,7 +39,9 @@ class Brain:
     def __init__(self, model: str | None = None) -> None:
         from openjarvis.sdk import Jarvis
 
-        self._jarvis = Jarvis(model=model)
+        # Name the local engine so that no cloud service is even probed.
+        engine = None if cloud_allowed() else os.environ.get("ARISE_ENGINE", "ollama")
+        self._jarvis = Jarvis(model=model, engine_key=engine)
         self._model_override = model
         self._history: list[Message] = []
 

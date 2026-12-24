@@ -63,7 +63,11 @@ def _announce_mail(voice, seen: set[str] | None = None) -> None:
     try:
         messages = mail.unread()
     except Exception as exc:
-        console.print(f"[red]Mail check mudiyala: {escape(str(exc))}[/red]")
+        problem = f"error:{exc}"
+        if seen is None or problem not in seen:
+            console.print(f"[red]Mail check mudiyala: {escape(str(exc))}[/red]")
+        if seen is not None:
+            seen.add(problem)
         return
     if seen is not None:
         messages = [item for item in messages if item[0] not in seen]
@@ -89,30 +93,36 @@ def listen(model: str | None) -> None:
     from openjarvis.arise.brain import Brain
     from openjarvis.arise.voice import Voice, heard_wake_word
 
-    voice, brain = Voice(), Brain(model)
+    try:
+        voice, brain = Voice(), Brain(model)
+    except Exception as exc:
+        raise click.ClickException(str(exc)) from exc
     console.print("[cyan]'Arise' nu sollunga. Niruthha Ctrl+C.[/cyan]")
-    while True:
-        if not heard_wake_word(voice.listen(wake=True)):
-            continue
-        console.print("[bold]Arise:[/bold] Sollunga, enna doubt?")
-        voice.say("சொல்லுங்க, என்ன doubt?", console)
+    try:
         while True:
-            text = voice.listen()
-            if not text:
-                break
-            console.print(f"You: {escape(text)}")
-            if not any(word in text.lower() for word in _STOP):
-                if _run_command(text.lower(), voice):
-                    continue
-            if any(word in text.lower() for word in _STOP):
-                break
-            try:
-                show, say = brain.reply(text)
-            except Exception as exc:
-                console.print(f"[red]Model error: {escape(str(exc))}[/red]")
-                break
-            console.print(f"[bold]Arise:[/bold] {escape(show)}")
-            voice.say(say, console)
+            if not heard_wake_word(voice.listen(wake=True)):
+                continue
+            console.print("[bold]Arise:[/bold] Sollunga, enna doubt?")
+            voice.say("சொல்லுங்க, என்ன doubt?", console)
+            while True:
+                text = voice.listen()
+                if not text:
+                    break
+                console.print(f"You: {escape(text)}")
+                if not any(word in text.lower() for word in _STOP):
+                    if _run_command(text.lower(), voice):
+                        continue
+                if any(word in text.lower() for word in _STOP):
+                    break
+                try:
+                    show, say = brain.reply(text)
+                except Exception as exc:
+                    console.print(f"[red]Model error: {escape(str(exc))}[/red]")
+                    break
+                console.print(f"[bold]Arise:[/bold] {escape(show)}")
+                voice.say(say, console)
+    except Exception as exc:
+        raise click.ClickException(f"Mic / voice error: {exc}") from exc
 
 
 @cli.command(help="Watch CPU, RAM, disk, battery, internet and mail.")
@@ -126,7 +136,12 @@ def monitor(every: int, quiet: bool) -> None:
     if not quiet:
         from openjarvis.arise.voice import Voice
 
-        voice = Voice()
+        try:
+            voice = Voice()
+        except Exception as exc:
+            console.print(
+                f"[yellow]Voice illa, text mattum: {escape(str(exc))}[/yellow]"
+            )
     last: dict[str, float] = {}
     console.print("[cyan]System-a paathutu irukken. Niruthha Ctrl+C.[/cyan]")
     seen: set[str] = set()
@@ -172,14 +187,17 @@ def auto(goal: str, project: Path, rounds: int, model: str | None, yes: bool) ->
         console.print(f"\n[bold]Adutha prompt:[/bold]\n{escape(prompt)}\n")
         return yes or click.confirm("Claude Code-ku anuppava?", default=False)
 
-    done = relay(
-        goal,
-        project.resolve(),
-        plan=brain.complete,
-        approve=approve,
-        rounds=rounds,
-        notify=console.print,
-    )
+    try:
+        done = relay(
+            goal,
+            project.resolve(),
+            plan=brain.complete,
+            approve=approve,
+            rounds=rounds,
+            notify=console.print,
+        )
+    except Exception as exc:
+        raise click.ClickException(str(exc)) from exc
     console.print(
         f"[green]{done} step mudinjadhu. Report: ~/.openjarvis/arise-reports[/green]"
     )

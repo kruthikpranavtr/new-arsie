@@ -49,7 +49,10 @@ class Voice:
             config.speech.backend = "faster-whisper"
         self._stt: Any = get_speech_backend(config)
         if self._stt is None:
-            raise RuntimeError("No speech-to-text backend. Run: uv sync --extra speech")
+            raise RuntimeError(
+                "Speech model load aagala. First time internet venum. "
+                "Run: uv sync --extra speech"
+            )
         self._warned = False
 
     def listen(self, *, wake: bool = False) -> str:
