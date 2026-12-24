@@ -1,3 +1,29 @@
+# Arise
+
+A personal desktop AI assistant that runs on your own computer: chat, voice (speech in and out), a system and energy panel, and scheduled agents.
+
+Arise is built on [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (Apache-2.0). Most of the code is theirs; [CHANGES-ARISE.md](CHANGES-ARISE.md) lists what was changed here. The licence is in [LICENSE](LICENSE).
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/), Python 3.11+, Node.js 22+ and [Ollama](https://ollama.com/) (or another model server).
+
+```bash
+git clone https://github.com/kruthikpranavtr/new-arsie.git
+cd new-arsie
+uv sync --extra desktop
+uv run jarvis init
+uv run jarvis gui        # opens Arise in the browser
+```
+
+The command is still `jarvis`, so the OpenJarvis documentation applies as it is.
+
+Desktop app (needs Rust too): `cd frontend && npm ci && npm run tauri build`
+
+---
+
+The rest of this page is the original OpenJarvis README. Its installers and downloads install OpenJarvis, not Arise.
+
 <div align="center">
   <img alt="OpenJarvis" src="assets/OpenJarvis_Horizontal_Logo.png" width="400">
 

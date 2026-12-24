@@ -1,3 +1,4 @@
+// Modified for Arise from OpenJarvis (Apache-2.0).
 import { create } from 'zustand';
 import type {
   Conversation,
@@ -292,8 +293,9 @@ export const useAppStore = create<AppState>((set, get) => {
     settings: loadSettings(),
 
     commandPaletteOpen: false,
-    sidebarOpen: true,
-    systemPanelOpen: true,
+    // Start closed on narrow screens, where the sidebar covers the page.
+    sidebarOpen: typeof window === 'undefined' || window.innerWidth >= 768,
+    systemPanelOpen: typeof window === 'undefined' || window.innerWidth >= 768,
 
     optInEnabled: localStorage.getItem(OPTIN_KEY) === 'true',
     optInDisplayName: localStorage.getItem(OPTIN_NAME_KEY) || '',

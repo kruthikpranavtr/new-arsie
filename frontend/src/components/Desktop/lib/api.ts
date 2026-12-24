@@ -1,4 +1,5 @@
-// Desktop API helpers — thin wrappers around the OpenJarvis REST API.
+// Modified for Arise from OpenJarvis (Apache-2.0).
+// Desktop API helpers — thin wrappers around the Arise REST API.
 // All functions accept an explicit apiUrl so the desktop can be pointed at any server.
 
 // ---------------------------------------------------------------------------

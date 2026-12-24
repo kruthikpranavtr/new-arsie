@@ -1,3 +1,4 @@
+// Modified for Arise from OpenJarvis (Apache-2.0).
 import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -25,8 +26,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'OpenJarvis',
-        short_name: 'Jarvis',
+        name: 'Arise',
+        short_name: 'Arise',
         description: 'On-device AI assistant',
         theme_color: '#161618',
         background_color: '#161618',

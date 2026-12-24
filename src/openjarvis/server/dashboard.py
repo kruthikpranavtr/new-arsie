@@ -1,3 +1,4 @@
+# Modified for Arise from OpenJarvis (Apache-2.0).
 """Dashboard route — serves the savings dashboard HTML page."""
 
 from __future__ import annotations
@@ -13,14 +14,14 @@ DASHBOARD_HTML = """\
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenJarvis — Savings Dashboard</title>
+<title>Arise — Savings Dashboard</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #0a0e17; --surface: #131926; --border: #1e2a3d;
-    --text: #e2e8f0; --muted: #8892a4; --accent: #38bdf8;
-    --green: #22c55e; --green-dim: #166534; --orange: #f59e0b;
-    --red: #ef4444; --purple: #a78bfa;
+    --bg: #0a0a0b; --surface: #131315; --border: #26262a;
+    --text: #e4e4e7; --muted: #8b8b93; --accent: #34d399;
+    --green: #34d399; --green-dim: #065f46; --orange: #34d399;
+    --red: #ef4444; --purple: #34d399;
   }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
@@ -28,7 +29,7 @@ DASHBOARD_HTML = """\
     min-height: 100vh; padding: 0;
   }
   .header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    background: linear-gradient(135deg, #0a0a0b 0%, #10201a 100%);
     border-bottom: 1px solid var(--border);
     padding: 24px 32px; display: flex; align-items: center; gap: 16px;
   }
@@ -146,7 +147,7 @@ DASHBOARD_HTML = """\
 <body>
 
 <div class="header">
-  <h1><span>OpenJarvis</span> Savings Dashboard</h1>
+  <h1><span>Arise</span> Savings Dashboard</h1>
   <div class="status">
     <div class="dot"></div>
     <span id="status-text">Live — refreshing every 5s</span>
