@@ -12,12 +12,36 @@ from rich.console import Console
 from rich.markup import escape
 
 console = Console()
+_REPLY_WORDS = ("reply", "anuppu", "send", "அனுப்பு", "ரிப்ளை")
 _STOP = ("stop arise", "arise stop", "bye arise", "போதும்", "nirutthu")
+
+
+def _reply_whatsapp(voice) -> None:
+    """Ask who and what, then open a draft for the user to send."""
+    from openjarvis.arise.whatsapp import draft_link, number_for
+
+    console.print("[bold]Arise:[/bold] Yaarukku?")
+    voice.say("யாருக்கு?", console)
+    name = voice.listen()
+    console.print("[bold]Arise:[/bold] Enna anuppanum?")
+    voice.say("என்ன அனுப்பணும்?", console)
+    message = voice.listen()
+    if not message:
+        console.print("[bold]Arise:[/bold] Message kekkala. Cancel pannitten.")
+        return
+    console.print(f"To {escape(name or '?')}: {escape(message)}")
+    webbrowser.open(draft_link(message, number_for(name)))
+    console.print("[bold]Arise:[/bold] Paathutu neenga Send press pannunga.")
+    voice.say("பாத்துட்டு நீங்க send press பண்ணுங்க.", console)
 
 
 def _run_command(text: str, voice) -> bool:
     """Handle mail and WhatsApp requests without asking the model."""
-    if "whatsapp" in text or "வாட்ஸ்" in text:
+    whatsapp = "whatsapp" in text or "வாட்ஸ்" in text
+    if whatsapp and any(word in text for word in _REPLY_WORDS):
+        _reply_whatsapp(voice)
+        return True
+    if whatsapp:
         webbrowser.open("https://web.whatsapp.com")
         console.print("[bold]Arise:[/bold] WhatsApp open panren.")
         voice.say("WhatsApp open பண்றேன்.", console)
@@ -49,8 +73,9 @@ def _announce_mail(voice, seen: set[str] | None = None) -> None:
     for _, sender, subject in messages:
         line = f"{sender}: {subject}"
         console.print(f"[bold]Mail[/bold] {escape(line)}")
-        if voice:
-            voice.say(line, console)
+    if voice and messages:
+        # Sender and subject stay on screen; the online voice gets only a count.
+        voice.say(f"{len(messages)} புது mail வந்திருக்கு.", console)
 
 
 @click.group(help="Arise - Tanglish voice assistant")

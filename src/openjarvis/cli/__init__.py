@@ -35,7 +35,7 @@ def _should_skip_update_check(ctx: click.Context, argv: list[str]) -> bool:
 
 
 @click.group(
-    help="OpenJarvis — modular AI assistant backend",
+    help="Arise - personal AI assistant, built on OpenJarvis",
     invoke_without_command=True,
 )
 @click.version_option(version=openjarvis.__version__, prog_name="jarvis")
@@ -97,6 +97,7 @@ def cli(ctx: click.Context, verbose: bool, quiet: bool, pick_model_bare: bool) -
 
 cli.add_command(scan, "scan")
 if not _DATA_BOUNDARY_BOOTSTRAP:
+    from openjarvis.arise.cli import auto, listen, monitor
     from openjarvis.cli._bootstrap import bootstrap_cmd
     from openjarvis.cli.add_cmd import add
     from openjarvis.cli.agent_cmd import agent
@@ -134,6 +135,9 @@ if not _DATA_BOUNDARY_BOOTSTRAP:
     from openjarvis.cli.vault_cmd import vault
     from openjarvis.cli.workflow_cmd import workflow
 
+    cli.add_command(listen, "listen")
+    cli.add_command(monitor, "monitor")
+    cli.add_command(auto, "auto")
     cli.add_command(init, "init")
     cli.add_command(ask, "ask")
     cli.add_command(chat, "chat")

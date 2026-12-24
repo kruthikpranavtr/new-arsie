@@ -4,9 +4,11 @@ import pytest
 
 from openjarvis.arise.brain import split_reply
 from openjarvis.arise.monitor import check
+from openjarvis.arise.privacy import require_local
 from openjarvis.arise.relay import relay
 from openjarvis.arise.resilience import keep_trying
 from openjarvis.arise.voice import heard_wake_word
+from openjarvis.arise.whatsapp import draft_link, number_for
 
 
 def test_wake_word():
@@ -85,3 +87,20 @@ def test_keep_trying_usage_limit_and_other_errors():
             call, notify=lambda _: None, is_online=lambda: True, sleep=waits.append
         )
     assert waits == [1800]
+
+
+def test_whatsapp_draft_only(tmp_path: Path):
+    book = tmp_path / "contacts.json"
+    book.write_text('{"Kumar": "+91 90000 00000"}', encoding="utf-8")
+    assert number_for("kumar.", book) == "919000000000"
+    assert number_for("nobody", book) == ""
+    assert draft_link("hi da", "91900") == "https://wa.me/91900?text=hi%20da"
+
+
+def test_cloud_engine_needs_opt_in(monkeypatch):
+    monkeypatch.delenv("ARISE_ALLOW_CLOUD", raising=False)
+    with pytest.raises(RuntimeError):
+        require_local("multi")
+    require_local("ollama")
+    monkeypatch.setenv("ARISE_ALLOW_CLOUD", "1")
+    require_local("multi")

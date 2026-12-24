@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from openjarvis.arise.privacy import require_local
 from openjarvis.core.types import Message, Role
 
 SYSTEM_PROMPT = """You are Arise, a voice assistant running on the user's laptop.
@@ -44,6 +45,7 @@ class Brain:
     def complete(self, messages: list[Message], max_tokens: int = 700) -> str:
         jarvis = self._jarvis
         jarvis._ensure_engine()
+        require_local(jarvis._resolved_engine_key or "")
         model = self._model_override or jarvis._resolve_model(messages[-1].content)
         if not model:
             models = jarvis._engine.list_models()

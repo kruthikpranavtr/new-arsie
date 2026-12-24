@@ -8,8 +8,8 @@ collected, where the data goes, and how to enable or disable it.
 ## TL;DR
 
 - **Off until you choose to share.** In an interactive Bash installation or
-  `jarvis init`, the dedicated prompt says: **Press Enter or Y to consent,
-  or N to decline**. Enter at that prompt enables sharing; EOF, cancellation,
+  `jarvis init`, the dedicated prompt says: **Type Y to consent,
+  or press Enter to decline**. Only a typed Y enables sharing; EOF, cancellation,
   or an unattended run does not.
 - **Installation ID** — one random UUID links install and usage events.
   A random identifier is not a guarantee of legal anonymity.

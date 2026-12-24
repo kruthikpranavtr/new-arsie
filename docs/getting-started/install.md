@@ -32,7 +32,7 @@ model. **You don't need to install uv or any other prerequisite first.**
 About 3 minutes on a typical broadband connection. Type `jarvis` to start chatting.
 
 Before sending any installation analytics, the Bash installer displays a
-dedicated optional-sharing prompt: **Press Enter or Y to consent, or N to
+dedicated optional-sharing prompt: **Type Y to consent, or press Enter to
 decline**. The choice also controls runtime analytics. No terminal, EOF, or
 cancelled input leaves sharing off. See [Telemetry](../telemetry.md) for details.
 

@@ -118,10 +118,10 @@ PY
     assert_analytics_preference "$OPENJARVIS_HOME/config.toml" true true
 }
 
-@test "Enter at dedicated terminal prompt consents before the first beacon" {
-    run python3 "$BATS_TEST_DIRNAME/run_installer_pty.py" "$SCRIPT" '["\n"]'
+@test "Y at dedicated terminal prompt consents before the first beacon" {
+    run python3 "$BATS_TEST_DIRNAME/run_installer_pty.py" "$SCRIPT" '["y\n"]'
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Press Enter or Y to consent, or N to decline"* ]]
+    [[ "$output" == *"Type Y to consent, or press Enter to decline"* ]]
     grep -q '"event":"install_started"' "$CURL_STUB_LOG"
     assert_analytics_preference "$OPENJARVIS_HOME/config.toml" true true
 }
@@ -137,8 +137,15 @@ PY
 @test "invalid answer retries without silently consenting" {
     run python3 "$BATS_TEST_DIRNAME/run_installer_pty.py" "$SCRIPT" '["invalid\n", "n\n"]'
     [ "$status" -eq 0 ]
-    [[ "$output" == *"Please press Enter, type Y, or type N."* ]]
+    [[ "$output" == *"Please type Y or N."* ]]
     ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
+}
+
+@test "Enter at terminal prompt declines" {
+    run python3 "$BATS_TEST_DIRNAME/run_installer_pty.py" "$SCRIPT" '["\n"]'
+    [ "$status" -eq 0 ]
+    ! grep -q '/i/v0/e/' "$CURL_STUB_LOG"
+    assert_analytics_preference "$OPENJARVIS_HOME/config.toml" false true
 }
 
 @test "terminal EOF is different from pressing Enter" {

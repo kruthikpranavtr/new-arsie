@@ -290,19 +290,19 @@ EOF
     printf 'Analytics destination: %s\n' "$ANALYTICS_HOST" >&3
     local answer
     while true; do
-        printf 'Press Enter or Y to consent, or N to decline: ' >&3
+        printf 'Type Y to consent, or press Enter to decline: ' >&3
         if ! IFS= read -r answer <&3; then
             printf '\nAnalytics are off (no answer received).\n' >&3
             break
         fi
         case "$answer" in
-            ""|y|Y|yes|YES|Yes)
+            y|Y|yes|YES|Yes)
                 ANALYTICS_ENABLED=1
                 ANALYTICS_CHOICE="--analytics"
                 break
                 ;;
-            n|N|no|NO|No) ANALYTICS_CHOICE="--no-analytics"; break ;;
-            *) printf 'Please press Enter, type Y, or type N.\n' >&3 ;;
+            ""|n|N|no|NO|No) ANALYTICS_CHOICE="--no-analytics"; break ;;
+            *) printf 'Please type Y or N.\n' >&3 ;;
         esac
     done
     exec 3>&-

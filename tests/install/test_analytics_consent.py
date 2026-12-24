@@ -33,7 +33,7 @@ def use_input(monkeypatch, stream: io.StringIO) -> None:
 @pytest.mark.parametrize(
     ("answer", "enabled"),
     [
-        ("\n", True),
+        ("\n", False),
         ("y\n", True),
         ("YES\n", True),
         ("n\n", False),
@@ -46,7 +46,7 @@ def test_terminal_choice(monkeypatch, capsys, answer: str, enabled: bool) -> Non
     stream = TerminalInput(answer)
     use_input(monkeypatch, stream)
     assert _analytics_consent.ask_analytics_consent() is enabled
-    assert "Press Enter or Y to consent, or N to decline" in capsys.readouterr().err
+    assert "Type Y to consent, or press Enter to decline" in capsys.readouterr().err
 
 
 def test_redirected_input_never_consents(monkeypatch) -> None:
@@ -79,7 +79,9 @@ def test_init_persists_flag_or_default(
     assert not (tmp_openjarvis_home / "anon_id").exists()
 
 
-@pytest.mark.parametrize(("answer", "enabled"), [("\n", True), ("N\n", False)])
+@pytest.mark.parametrize(
+    ("answer", "enabled"), [("\n", False), ("y\n", True), ("N\n", False)]
+)
 def test_init_persists_interactive_choice(
     tmp_openjarvis_home: Path, monkeypatch, answer: str, enabled: bool
 ) -> None:

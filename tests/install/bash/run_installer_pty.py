@@ -51,7 +51,7 @@ def main() -> int:
                     break
                 output.extend(chunk)
                 prompts = output.count(
-                    b"Press Enter or Y to consent, or N to decline: "
+                    b"Type Y to consent, or press Enter to decline: "
                 )
                 if prompts > answered and answered < len(answers):
                     os.write(master, answers[answered].encode())

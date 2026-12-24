@@ -11,6 +11,8 @@ import tempfile
 import wave
 from typing import Any
 
+from openjarvis.arise.privacy import cloud_allowed
+
 logger = logging.getLogger(__name__)
 
 TAMIL_VOICE = "ta-IN-PallaviNeural"
@@ -43,10 +45,12 @@ class Voice:
         config = load_config()
         if config.speech.model == "base":  # too weak for Tamil
             config.speech.model = stt_model
+        if not cloud_allowed():
+            config.speech.backend = "faster-whisper"
         self._stt: Any = get_speech_backend(config)
         if self._stt is None:
             raise RuntimeError("No speech-to-text backend. Run: uv sync --extra speech")
-        self._fallback: Any = None
+        self._warned = False
 
     def listen(self, *, wake: bool = False) -> str:
         """Record until silence and return the transcript ('' if nothing)."""
@@ -63,16 +67,16 @@ class Voice:
         return result.text.strip()
 
     def say(self, text: str, console: Any) -> None:
+        """Speak with the online Tamil voice; ARISE_VOICE=off keeps text only."""
+        if os.environ.get("ARISE_VOICE") == "off":
+            return
         try:
             self._say_tamil(text)
         except Exception as exc:
             logger.debug("Tamil voice failed", exc_info=True)
-            from openjarvis.cli._voice_chat import VoiceSession, speak
-
-            if self._fallback is None:
-                console.print(f"[yellow]Tamil voice unavailable: {exc}[/yellow]")
-                self._fallback = VoiceSession()
-            speak(text, console, self._fallback)
+            if not self._warned:
+                self._warned = True
+                console.print(f"[yellow]Voice mudiyala: {exc}[/yellow]")
 
     def _say_tamil(self, text: str) -> None:
         import asyncio

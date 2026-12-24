@@ -487,7 +487,7 @@ jarvis serve --host 127.0.0.1 --port 9000 --model qwen3:8b --agent simple
 ### `[analytics]` — Optional External Usage Analytics
 
 External analytics default to off. Interactive Bash installation and `jarvis
-init` ask whether to share: **Press Enter or Y to consent, or N to decline**.
+init` ask whether to share: **Type Y to consent, or press Enter to decline**.
 Unattended runs do not consent automatically; `--analytics` explicitly enables
 sharing and `--no-analytics` declines it.
 
