@@ -1,3 +1,4 @@
+// Modified for Arise from OpenJarvis (Apache-2.0).
 import { useState, useEffect, useCallback } from 'react';
 import type React from 'react';
 import { invoke } from '@tauri-apps/api/core';
@@ -522,7 +523,7 @@ export function SavingsDashboard({ apiUrl }: { apiUrl: string }) {
             )}
           </div>
         </div>
-      ) : (
+      ) : LEADERBOARD_ENABLED && (
         <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10 }}>
           <button
             onClick={() => setShowOptIn(true)}
