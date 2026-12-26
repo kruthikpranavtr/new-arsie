@@ -12,11 +12,13 @@ You need [uv](https://docs.astral.sh/uv/), Python 3.11+, Node.js 22.22+ and [Oll
 git clone https://github.com/kruthikpranavtr/new-arsie.git
 cd new-arsie
 uv sync --extra desktop
-uv run jarvis init
-uv run jarvis gui        # opens Arise in the browser
+uv run arise init
+uv run arise gui        # opens Arise in the browser
 ```
 
-The command is still `jarvis`, so the OpenJarvis documentation applies as it is.
+For the voice assistant (wake word, Tanglish replies, system monitor, Claude Code relay) follow [ARISE.md](ARISE.md).
+
+The old `jarvis` command still works, so the OpenJarvis documentation applies as it is.
 
 Desktop app (needs Rust too): `cd frontend && npm ci && npm run tauri build`
 

@@ -275,14 +275,14 @@ function SelfHostedView() {
           <p className="text-xs mt-1" style={{ color: 'var(--color-text-secondary)' }}>
             Then get started:
           </p>
-          <CodeBlock code={"uv run jarvis init\nuv run jarvis doctor\nuv run jarvis chat"} />
+          <CodeBlock code={"uv run arise init\nuv run arise doctor\nuv run arise chat"} />
         </Section>
 
         <Section icon={Globe} title="Browser App (Self-Hosted)">
           <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
             Launch the API server to get the full UI in your browser:
           </p>
-          <CodeBlock code={"git clone https://github.com/kruthikpranavtr/new-arsie.git\ncd new-arsie\nuv sync --extra desktop\nuv run jarvis gui"} />
+          <CodeBlock code={"git clone https://github.com/kruthikpranavtr/new-arsie.git\ncd new-arsie\nuv sync --extra desktop\nuv run arise gui"} />
           <p className="text-xs" style={{ color: 'var(--color-text-tertiary)' }}>
             The chat, dashboard, energy profiling, and cost comparison all run
             locally on your machine.

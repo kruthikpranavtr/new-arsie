@@ -1,3 +1,4 @@
+# Modified for Arise from OpenJarvis (Apache-2.0).
 """NVIDIA NIM inference engine — self-hosted inference microservices."""
 
 from __future__ import annotations
@@ -287,6 +288,10 @@ class NIMEngine(InferenceEngine):
         return [m["id"] for m in data.get("data", [])]
 
     def health(self) -> bool:
+        # NVIDIA's hosted endpoint cannot work without a key, so Arise does not
+        # contact it at all until one is set.
+        if self._host == self._default_host and not self._api_key:
+            return False
         try:
             resp = self._client.get(
                 f"{self._api_prefix}/health/ready",

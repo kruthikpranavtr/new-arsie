@@ -104,3 +104,15 @@ def test_cloud_engine_needs_opt_in(monkeypatch):
     require_local("ollama")
     monkeypatch.setenv("ARISE_ALLOW_CLOUD", "1")
     require_local("multi")
+
+
+def test_hosted_nvidia_is_not_contacted_without_a_key(monkeypatch):
+    from openjarvis.engine.nim import NIMEngine
+
+    monkeypatch.delenv("NIM_API_KEY", raising=False)
+    monkeypatch.delenv("NIM_HOST", raising=False)
+    engine = NIMEngine()
+    calls = []
+    monkeypatch.setattr(engine._client, "get", lambda *a, **k: calls.append(a))
+    assert engine.health() is False
+    assert calls == []

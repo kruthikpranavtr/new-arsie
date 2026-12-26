@@ -1,8 +1,8 @@
 name: Track Git Clones
 
+# Arise: no daily schedule. This job needs a TRAFFIC_TOKEN secret that this
+# repository does not have, so it failed every day.
 on:
-  schedule:
-    - cron: '0 6 * * *'  # Daily at 06:00 UTC
   workflow_dispatch:
 
 permissions:
