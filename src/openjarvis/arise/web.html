@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arise</title>
+<link rel="icon" href="/logo.png">
+<style>
+  :root {
+    --bg: #0f0f10; --side: #0a0a0b; --panel: #1a1a1c; --panel-2: #232326; --line: #2c2c30;
+    --text: #ececec; --muted: #9a9aa2; --accent: #f0883e; --accent-2: #ffb36b;
+    --user: #26262a; --ok: #3fb950; --err: #f85149;
+    --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); display: flex; overflow: hidden;
+    font: 15.5px/1.65 "Segoe UI", "Nirmala UI", system-ui, sans-serif; }
+  button { font: inherit; color: inherit; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  aside { width: 268px; background: var(--side); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; transition: margin-left .2s; z-index: 5; }
+  body.closed aside { margin-left: -268px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 14px 14px 8px; }
+  .brand img { width: 34px; height: 34px; filter: drop-shadow(0 0 6px rgba(240,136,62,.5)); }
+  .brand b { font-size: 18px; letter-spacing: .03em; flex: 1; }
+  .icon-btn { background: none; border: 0; border-radius: 8px; padding: 7px; cursor: pointer;
+    color: var(--muted); display: grid; place-items: center; }
+  .icon-btn:hover { background: var(--panel-2); color: var(--text); }
+  .new { margin: 6px 10px; display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: none; cursor: pointer; }
+  .new:hover { background: var(--panel); }
+  .search { margin: 4px 10px 8px; }
+  .search input { width: 100%; background: var(--panel); border: 1px solid transparent; color: var(--text);
+    border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; }
+  .search input:focus { outline: none; border-color: var(--line); }
+  #chats { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+  .group { color: var(--muted); font-size: 12px; padding: 12px 8px 4px; }
+  .chat { display: flex; align-items: center; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .chat:hover, .chat.active { background: var(--panel); }
+  .chat span { flex: 1; padding: 7px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat .icon-btn { opacity: 0; padding: 4px; }
+  .chat:hover .icon-btn, .chat.active .icon-btn { opacity: 1; }
+  .side-foot { border-top: 1px solid var(--line); padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .side-foot button, .side-foot label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+    background: none; border: 0; cursor: pointer; font-size: 14px; color: var(--muted); }
+  .side-foot button:hover, .side-foot label:hover { background: var(--panel); color: var(--text); }
+  .side-foot input { margin-left: auto; accent-color: var(--accent); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-left: auto; }
+  .dot.on { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+  .top { display: flex; align-items: center; gap: 8px; padding: 10px 14px; min-height: 52px; }
+  .top .title { flex: 1; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model { font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 20px; padding: 3px 10px; }
+  #scroll { flex: 1; overflow-y: auto; }
+  #thread { max-width: 780px; margin: 0 auto; padding: 8px 20px 40px; }
+  .msg { margin: 22px 0; display: flex; gap: 14px; }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .body { background: var(--user); padding: 10px 16px; border-radius: 18px; max-width: 78%;
+    white-space: pre-wrap; word-wrap: break-word; }
+  .msg.assistant .avatar { width: 30px; height: 30px; flex: none; margin-top: 2px; }
+  .msg.assistant .avatar img { width: 30px; height: 30px; }
+  .msg.assistant .col { flex: 1; min-width: 0; }
+  .body p { margin: 0 0 12px; } .body p:last-child { margin-bottom: 0; }
+  .body h1, .body h2, .body h3 { margin: 18px 0 8px; line-height: 1.3; }
+  .body h1 { font-size: 22px; } .body h2 { font-size: 19px; } .body h3 { font-size: 16.5px; }
+  .body ul, .body ol { margin: 0 0 12px; padding-left: 24px; }
+  .body li { margin: 3px 0; }
+  .body a { color: var(--accent-2); }
+  .body code { font-family: var(--mono); font-size: 13.5px; background: var(--panel-2);
+    padding: 1px 6px; border-radius: 5px; }
+  .body blockquote { margin: 0 0 12px; padding-left: 14px; border-left: 3px solid var(--line); color: var(--muted); }
+  .body table { border-collapse: collapse; margin: 0 0 12px; display: block; overflow-x: auto; }
+  .body th, .body td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  .body th { background: var(--panel); }
+  .code { margin: 0 0 14px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .code header { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2);
+    color: var(--muted); font-size: 12.5px; padding: 6px 12px; }
+  .code header button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+  .code header button:hover { color: var(--text); }
+  .code pre { margin: 0; padding: 12px 14px; overflow-x: auto; background: #111113; }
+  .code pre code { background: none; padding: 0; font-size: 13.5px; line-height: 1.55; }
+  .actions { display: flex; gap: 2px; margin-top: 6px; opacity: 0; transition: opacity .15s; }
+  .msg:hover .actions, .msg.last .actions { opacity: 1; }
+  .actions .icon-btn { padding: 5px; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%;
+    background: var(--muted); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .caret > :last-child::after { content: "▍"; color: var(--accent); animation: blink 1s infinite; margin-left: 1px; }
+  .err { color: var(--err); font-size: 14px; }
+
+  #hero { position: absolute; inset: 52px 0 150px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; padding: 20px; text-align: center; pointer-events: none; }
+  #hero img { width: 120px; height: 120px; filter: drop-shadow(0 0 22px rgba(240,136,62,.45)); }
+  #hero h2 { margin: 6px 0 14px; font-size: 26px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; pointer-events: auto; }
+  .chips button { background: none; border: 1px solid var(--line); border-radius: 18px; padding: 7px 14px;
+    color: var(--muted); cursor: pointer; font-size: 14px; }
+  .chips button:hover { background: var(--panel); color: var(--text); }
+
+  .composer { padding: 0 20px 14px; }
+  .box { max-width: 780px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 26px; padding: 10px 10px 10px 18px; display: flex; align-items: flex-end; gap: 6px; }
+  .box:focus-within { border-color: #3c3c42; }
+  textarea { flex: 1; resize: none; border: 0; background: none; color: var(--text); font: inherit;
+    max-height: 220px; padding: 6px 0; outline: none; }
+  .round { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+    background: none; color: var(--muted); }
+  .round:hover { background: var(--panel-2); color: var(--text); }
+  #send { background: var(--text); color: #111; }
+  #send:disabled { background: var(--panel-2); color: var(--muted); cursor: default; }
+  #mic.listening { background: var(--accent); color: #1b1205; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(240,136,62,.6); } 100% { box-shadow: 0 0 0 12px rgba(240,136,62,0); } }
+  .hint { max-width: 780px; margin: 6px auto 0; text-align: center; color: var(--muted); font-size: 12px; min-height: 18px; }
+
+  #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--side);
+    border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .2s; z-index: 10;
+    display: flex; flex-direction: column; }
+  #drawer.open { transform: none; }
+  #drawer header { display: flex; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  #drawer header b { flex: 1; }
+  #activity { flex: 1; margin: 0; padding: 12px 14px; overflow-y: auto; white-space: pre-wrap;
+    font: 12.5px/1.55 var(--mono); color: var(--text); }
+  #activity .empty { color: var(--muted); font-family: inherit; }
+
+  @media (max-width: 800px) {
+    aside { position: fixed; top: 0; bottom: 0; left: 0; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <img src="/logo.png" alt="">
+    <b>Arise</b>
+    <button class="icon-btn" id="close-side" title="Sidebar moodu" aria-label="Sidebar moodu">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
+  </div>
+  <button class="new" id="new-chat">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    Pudhu chat
+  </button>
+  <div class="search"><input id="search" placeholder="Chat thedu…" aria-label="Chat thedu"></div>
+  <nav id="chats" aria-label="Chats"></nav>
+  <div class="side-foot">
+    <button id="open-activity">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Activity <span class="dot" id="run-dot" title="arise run"></span>
+    </button>
+    <label title="Badhil-a Tamil voice-la kekka">
+      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      Voice badhil <input type="checkbox" id="voice-on">
+    </label>
+    <label title="'Arise' nu sonna kekkum">
+      <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      "Arise" wake mode <input type="checkbox" id="wake">
+    </label>
+  </div>
+</aside>
+
+<main>
+  <div class="top">
+    <button class="icon-btn" id="open-side" title="Sidebar" aria-label="Sidebar">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
+    <div class="title" id="title">Arise</div>
+    <span class="model" id="model">local</span>
+  </div>
+  <div id="scroll"><div id="thread"></div></div>
+  <div id="hero">
+    <img src="/logo.png" alt="">
+    <h2>Enna help venum?</h2>
+    <div class="chips">
+      <button data-q="Python-la oru to-do list app eppadi ezhudhuradhu? Step by step sollu.">Python to-do app</button>
+      <button data-q="Internship-ku oru nalla cover letter ezhudhi kudu.">Internship cover letter</button>
+      <button data-q="Hackathon-ku 3 AI project idea sollu, ovvonnukkum tech stack-oda.">Hackathon ideas</button>
+      <button data-q="Indha error-a eppadi fix panradhu: ModuleNotFoundError: No module named 'x'">Error fix</button>
+    </div>
+  </div>
+  <div class="composer">
+    <div class="box">
+      <textarea id="input" rows="1" placeholder="Arise-kitta kelunga…" aria-label="Message"></textarea>
+      <button class="round" id="mic" title="Pesunga" aria-label="Pesunga">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+      </button>
+      <button class="round" id="send" title="Anuppu" aria-label="Anuppu" disabled>
+        <svg viewBox="0 0 24 24" id="send-icon"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+      </button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+</main>
+
+<div id="drawer" aria-label="Activity">
+  <header>
+    <b>Activity · system, mail, WhatsApp, Claude</b>
+    <button class="icon-btn" id="close-activity" aria-label="Moodu">
+      <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </header>
+  <pre id="activity"><span class="empty">`arise run` odumbodhu inga ellaame theriyum.</span></pre>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const thread = $("thread"), scroller = $("scroll"), input = $("input"), sendBtn = $("send");
+let chatId = null, chats = [], controller = null, busy = false, wakeOn = false, speaking = false, listening = false;
+let stream = null, analyser = null, buf = null;
+const HINT = "Ellaame unga laptop-la odudhu. Enter = anuppu, Shift+Enter = pudhu line.";
+
+const ICONS = {
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  speak: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  retry: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  send: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/>',
+};
+
+// ---------- Markdown: everything is escaped first, then formatted ----------
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function inline(s) {
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+const BLOCK = /^\s*(```|#{1,3}\s|[-*+]\s|\d+[.)]\s|>)/;
+function markdown(src) {
+  const lines = src.replace(/\r/g, "").split("\n");
+  let html = "", i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const fence = line.match(/^\s*```\s*([\w+#.-]*)/);
+    if (fence) {
+      const lang = fence[1] || "code", body = [];
+      i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) body.push(lines[i++]);
+      i++;
+      html += `<div class="code"><header><span>${esc(lang)}</span><button class="copy-code">${ICONS.copy}Copy</button></header><pre><code>${esc(body.join("\n"))}</code></pre></div>`;
+      continue;
+    }
+    const h = line.match(/^(#{1,3})\s+(.*)/);
+    if (h) { html += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`; i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim()));
+      let t = "<table><tr>" + cells(line).map((c) => `<th>${c}</th>`).join("") + "</tr>";
+      i += 2;
+      while (i < lines.length && /^\s*\|/.test(lines[i])) t += "<tr>" + cells(lines[i++]).map((c) => `<td>${c}</td>`).join("") + "</tr>";
+      html += t + "</table>";
+      continue;
+    }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
+      const tag = /^\s*\d/.test(line) ? "ol" : "ul";
+      html += `<${tag}>`;
+      while (i < lines.length && /^\s*([-*+]|\d+[.)])\s+/.test(lines[i])) {
+        html += `<li>${inline(lines[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ""))}</li>`;
+        i++;
+      }
+      html += `</${tag}>`;
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const q = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) q.push(lines[i++].replace(/^>\s?/, ""));
+      html += `<blockquote>${inline(q.join(" "))}</blockquote>`;
+      continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const p = [lines[i++]];
+    while (i < lines.length && lines[i].trim() && !BLOCK.test(lines[i])) p.push(lines[i++]);
+    html += `<p>${p.map(inline).join("<br>")}</p>`;
+  }
+  return html;
+}
+
+// ---------- Messages ----------
+function atBottom() { return scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 80; }
+function toBottom(force) { if (force || atBottom()) scroller.scrollTop = scroller.scrollHeight; }
+function showHero() { $("hero").style.display = thread.children.length ? "none" : "flex"; }
+
+function addMessage(role, text) {
+  document.querySelectorAll(".msg.last").forEach((m) => m.classList.remove("last"));
+  const el = document.createElement("div");
+  el.className = `msg ${role} last`;
+  if (role === "user") {
+    el.innerHTML = `<div class="body"></div>`;
+    el.querySelector(".body").textContent = text;
+  } else {
+    el.innerHTML = `<div class="avatar"><img src="/logo.png" alt=""></div><div class="col"><div class="body"></div>
+      <div class="actions">
+        <button class="icon-btn act-copy" title="Copy">${ICONS.copy}</button>
+        <button class="icon-btn act-speak" title="Kelu">${ICONS.speak}</button>
+        <button class="icon-btn act-retry" title="Thirumba ezhudhu">${ICONS.retry}</button>
+      </div></div>`;
+    setBody(el, text);
+  }
+  thread.appendChild(el);
+  showHero();
+  toBottom(true);
+  return el;
+}
+function setBody(el, text, writing = false) {
+  el.dataset.text = text;
+  const body = el.querySelector(".body");
+  body.innerHTML = text ? markdown(text) : '<span class="typing"><span></span><span></span><span></span></span>';
+  body.classList.toggle("caret", writing && !!text);
+}
+
+thread.addEventListener("click", async (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const msg = btn.closest(".msg");
+  if (btn.classList.contains("copy-code")) {
+    await navigator.clipboard.writeText(btn.closest(".code").querySelector("code").textContent);
+    flash(btn, "Copied");
+  } else if (btn.classList.contains("act-copy")) {
+    await navigator.clipboard.writeText(msg.dataset.text || "");
+    flash(btn);
+  } else if (btn.classList.contains("act-speak")) {
+    speakText(msg.dataset.text || "");
+  } else if (btn.classList.contains("act-retry")) {
+    const users = [...thread.querySelectorAll(".msg.user .body")];
+    if (users.length && !busy) send(users[users.length - 1].textContent);
+  }
+});
+function flash(btn, label) {
+  const old = btn.innerHTML;
+  btn.innerHTML = label ? `${ICONS.check}${label}` : ICONS.check;
+  setTimeout(() => (btn.innerHTML = old), 1200);
+}
+
+// ---------- Chats sidebar ----------
+async function api(path, body) {
+  const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+async function loadChats() {
+  try { chats = (await api("/api/chats")).chats; } catch { chats = []; }
+  renderChats();
+}
+function renderChats() {
+  const q = $("search").value.trim().toLowerCase();
+  const nav = $("chats");
+  nav.innerHTML = "";
+  const day = 86400e3, now = Date.now();
+  const groups = [["Inniku", []], ["Nethu", []], ["Indha vaaram", []], ["Munnaadi", []]];
+  for (const c of chats) {
+    if (q && !(c.title || "").toLowerCase().includes(q)) continue;
+    const age = now - (c.updated || 0) * 1000;
+    groups[age < day ? 0 : age < 2 * day ? 1 : age < 7 * day ? 2 : 3][1].push(c);
+  }
+  for (const [name, list] of groups) {
+    if (!list.length) continue;
+    const g = document.createElement("div");
+    g.className = "group"; g.textContent = name; nav.appendChild(g);
+    for (const c of list) {
+      const row = document.createElement("div");
+      row.className = "chat" + (c.id === chatId ? " active" : "");
+      row.innerHTML = `<span></span><button class="icon-btn ren" title="Peru maathu">${ICONS.edit}</button><button class="icon-btn del" title="Azhi">${ICONS.trash}</button>`;
+      row.querySelector("span").textContent = c.title || "Chat";
+      row.addEventListener("click", (e) => {
+        if (e.target.closest(".ren")) return renameChat(c);
+        if (e.target.closest(".del")) return deleteChat(c);
+        openChat(c.id);
+      });
+      nav.appendChild(row);
+    }
+  }
+  if (!nav.children.length) nav.innerHTML = '<div class="group">Innum chat illa</div>';
+}
+async function openChat(id) {
+  if (busy) return;
+  const chat = await api(`/api/chats/${id}`);
+  chatId = chat.id;
+  thread.innerHTML = "";
+  for (const m of chat.messages) addMessage(m.role, m.text);
+  $("title").textContent = chat.title;
+  renderChats();
+  if (innerWidth < 800) document.body.classList.add("closed");
+  input.focus();
+}
+function newChat() {
+  if (busy) stop();
+  chatId = null;
+  thread.innerHTML = "";
+  $("title").textContent = "Arise";
+  showHero(); renderChats(); input.focus();
+}
+async function renameChat(c) {
+  const title = prompt("Pudhu peru:", c.title);
+  if (!title) return;
+  await api(`/api/chats/${c.id}/rename`, { text: title });
+  if (c.id === chatId) $("title").textContent = title;
+  loadChats();
+}
+async function deleteChat(c) {
+  if (!confirm(`"${c.title}" chat-a azhikkava?`)) return;
+  await api(`/api/chats/${c.id}/delete`, {});
+  if (c.id === chatId) newChat();
+  loadChats();
+}
+
+// ---------- Sending, streamed word by word ----------
+function setBusy(on) {
+  busy = on;
+  $("send-icon").innerHTML = on ? ICONS.stop : ICONS.send;
+  sendBtn.title = on ? "Niruthu" : "Anuppu";
+  sendBtn.disabled = !on && !input.value.trim();
+}
+function stop() { if (controller) controller.abort(); }
+
+async function send(text, { voice = false } = {}) {
+  text = text.trim();
+  if (!text || busy) return;
+  addMessage("user", text);
+  const reply = addMessage("assistant", "");
+  setBusy(true);
+  controller = new AbortController();
+  let answer = "";
+  try {
+    const r = await fetch("/api/send", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text }), signal: controller.signal,
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let pending = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      pending += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = pending.indexOf("\n")) >= 0) {
+        const line = pending.slice(0, nl); pending = pending.slice(nl + 1);
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.chat_id) {
+          const isNew = chatId !== ev.chat_id;
+          chatId = ev.chat_id; $("title").textContent = ev.title;
+          if (isNew) loadChats();
+        }
+        if (ev.delta) { answer += ev.delta; setBody(reply, answer, true); toBottom(); }
+        if (ev.error) throw new Error(ev.error);
+      }
+    }
+    setBody(reply, answer);
+    if (!answer) reply.querySelector(".body").innerHTML = '<span class="err">Badhil varala. Ollama odudha-nu paarunga.</span>';
+    if (answer && (voice || $("voice-on").checked)) speakText(answer);
+  } catch (err) {
+    setBody(reply, answer);
+    if (err.name !== "AbortError") {
+      reply.querySelector(".body").insertAdjacentHTML("beforeend", `<p class="err">Error: ${esc(err.message)}</p>`);
+    }
+  } finally {
+    controller = null; setBusy(false); loadChats();
+  }
+}
+
+function sendInput() {
+  const t = input.value;
+  input.value = ""; input.dispatchEvent(new Event("input"));
+  send(t);
+}
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 220) + "px";
+  if (!busy) sendBtn.disabled = !input.value.trim();
+});
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) sendInput(); }
+});
+sendBtn.addEventListener("click", () => (busy ? stop() : sendInput()));
+document.querySelectorAll(".chips button").forEach((b) => b.addEventListener("click", () => send(b.dataset.q)));
+
+// ---------- Voice ----------
+const hint = (t) => ($("hint").textContent = t || HINT);
+async function speakText(text) {
+  try {
+    const r = await api("/api/say", { text });
+    if (!r.audio) return;
+    speaking = true;
+    const a = new Audio("data:audio/mpeg;base64," + r.audio);
+    a.onended = a.onerror = () => (speaking = false);
+    await a.play();
+  } catch { speaking = false; }
+}
+async function mic() {
+  if (stream) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch {
+    throw new Error("Mic permission illa. Chrome-la mic-ku Allow kudunga.");
+  }
+  const actx = new AudioContext();
+  analyser = actx.createAnalyser(); analyser.fftSize = 1024;
+  actx.createMediaStreamSource(stream).connect(analyser);
+  buf = new Float32Array(analyser.fftSize);
+}
+function rms() {
+  analyser.getFloatTimeDomainData(buf);
+  let s = 0; for (const v of buf) s += v * v;
+  return Math.sqrt(s / buf.length);
+}
+function record({ seconds = 15, untilSilence = false } = {}) {
+  return new Promise((resolve) => {
+    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    const rec = new MediaRecorder(stream, type ? { mimeType: type } : {}), parts = [];
+    let floor = null, heard = false, quietSince = performance.now();
+    const started = performance.now();
+    rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+    rec.onstop = () => { clearInterval(timer); resolve({ blob: new Blob(parts, { type: rec.mimeType }), heard }); };
+    const timer = setInterval(() => {
+      const t = performance.now() - started, level = rms();
+      if (floor === null && t > 400) floor = level;
+      if (level > Math.max(0.015, (floor || 0) * 3)) { heard = true; quietSince = performance.now(); }
+      if (t > seconds * 1000) rec.stop();
+      else if (untilSilence && heard && performance.now() - quietSince > 1500) rec.stop();
+      else if (untilSilence && !heard && t > 7000) rec.stop();
+    }, 80);
+    rec.start();
+  });
+}
+async function hear(blob, wake = false) {
+  const r = await fetch("/api/hear", { method: "POST", headers: { "Content-Type": blob.type, "X-Arise-Wake": wake ? "1" : "0" }, body: blob });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+async function listenOnce() {
+  if (listening || busy) return;
+  listening = true; $("mic").classList.add("listening"); hint("Kekkuren… pesunga");
+  try {
+    await mic();
+    const { blob, heard } = await record({ untilSilence: true });
+    $("mic").classList.remove("listening");
+    if (!heard) { hint("Edhuvum kekkala."); return; }
+    hint("Puriyudha-nu paakuren…");
+    const { text } = await hear(blob);
+    hint();
+    if (text) send(text, { voice: true }); else hint("Puriyala, thirumba sollunga.");
+  } catch (err) { hint(err.message); }
+  finally { listening = false; $("mic").classList.remove("listening"); }
+}
+$("mic").addEventListener("click", listenOnce);
+
+async function wakeLoop() {
+  await mic();
+  hint("'Arise' nu sollunga");
+  while (wakeOn) {
+    if (busy || speaking || listening) { await new Promise((r) => setTimeout(r, 250)); continue; }
+    const { blob, heard } = await record({ seconds: 2.5 });
+    if (!wakeOn || !heard || busy) continue;
+    hear(blob, true).then(async (h) => {
+      if (!h.wake || busy || listening || !wakeOn) return;
+      await speakText("சொல்லுங்க");
+      listenOnce();
+    }).catch(() => {});
+  }
+  hint();
+}
+$("wake").addEventListener("change", async (e) => {
+  wakeOn = e.target.checked;
+  if (wakeOn) { try { await wakeLoop(); } catch (err) { hint(err.message); e.target.checked = wakeOn = false; } }
+});
+$("voice-on").checked = localStorage.getItem("arise-voice") === "1";
+$("voice-on").addEventListener("change", (e) => localStorage.setItem("arise-voice", e.target.checked ? "1" : ""));
+
+// ---------- Activity and layout ----------
+async function pollActivity() {
+  try {
+    const r = await api("/api/log");
+    $("run-dot").classList.toggle("on", r.lines.length > 0);
+    if (!r.lines.length) return;
+    const pre = $("activity"), end = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+    pre.textContent = r.lines.join("\n");
+    if (end) pre.scrollTop = pre.scrollHeight;
+  } catch {}
+}
+$("open-activity").addEventListener("click", () => { $("drawer").classList.add("open"); pollActivity(); });
+$("close-activity").addEventListener("click", () => $("drawer").classList.remove("open"));
+$("open-side").addEventListener("click", () => document.body.classList.toggle("closed"));
+$("close-side").addEventListener("click", () => document.body.classList.add("closed"));
+$("new-chat").addEventListener("click", newChat);
+$("search").addEventListener("input", renderChats);
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "o") { e.preventDefault(); newChat(); }
+  if (e.key === "Escape") { $("drawer").classList.remove("open"); if (busy) stop(); }
+});
+if (innerWidth < 800) document.body.classList.add("closed");
+document.querySelector("main").addEventListener("click", (e) => {
+  if (innerWidth < 800 && !e.target.closest("#open-side")) document.body.classList.add("closed");
+});
+
+hint();
+api("/api/info").then((i) => { $("model").textContent = i.model || "local"; }).catch(() => {});
+loadChats(); showHero(); pollActivity(); setInterval(pollActivity, 5000);
+input.focus();
+</script>
+</body>
+</html>

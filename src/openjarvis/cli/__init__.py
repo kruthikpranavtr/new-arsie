@@ -97,7 +97,19 @@ def cli(ctx: click.Context, verbose: bool, quiet: bool, pick_model_bare: bool) -
 
 cli.add_command(scan, "scan")
 if not _DATA_BOUNDARY_BOOTSTRAP:
-    from openjarvis.arise.cli import auto, listen, monitor
+    from openjarvis.arise.cli import (
+        app,
+        auto,
+        away,
+        claude_hook,
+        install,
+        listen,
+        mail_add,
+        mail_check,
+        monitor,
+        run_all,
+        web,
+    )
     from openjarvis.cli._bootstrap import bootstrap_cmd
     from openjarvis.cli.add_cmd import add
     from openjarvis.cli.agent_cmd import agent
@@ -138,6 +150,9 @@ if not _DATA_BOUNDARY_BOOTSTRAP:
     cli.add_command(listen, "listen")
     cli.add_command(monitor, "monitor")
     cli.add_command(auto, "auto")
+    cli.add_command(web, "web")
+    for _arise_cmd in (run_all, app, away, mail_add, mail_check, claude_hook, install):
+        cli.add_command(_arise_cmd)
     cli.add_command(init, "init")
     cli.add_command(ask, "ask")
     cli.add_command(chat, "chat")

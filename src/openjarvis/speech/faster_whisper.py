@@ -104,8 +104,13 @@ class FasterWhisperBackend(SpeechBackend):
         format: str = "wav",
         language: Optional[str] = None,
         hotwords: Optional[str] = None,
+        vad: bool = False,
     ) -> TranscriptionResult:
-        """Transcribe audio bytes using Faster-Whisper."""
+        """Transcribe audio bytes using Faster-Whisper.
+
+        ``vad=True`` drops non-speech parts first, so background noise is not
+        turned into invented text.
+        """
         try:
             model = self._ensure_model()
 
@@ -122,6 +127,8 @@ class FasterWhisperBackend(SpeechBackend):
                 kwargs: dict = {}
                 if language:
                     kwargs["language"] = language
+                if vad:
+                    kwargs["vad_filter"] = True
                 # Older supported Faster-Whisper releases lack this keyword.
                 if hotwords and "hotwords" in signature(model.transcribe).parameters:
                     # A vocabulary hint fixes names Whisper otherwise
