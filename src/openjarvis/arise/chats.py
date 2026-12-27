@@ -17,10 +17,21 @@ _ID = re.compile(r"^[a-f0-9]{12}$")
 
 WEB_PROMPT = """You are Arise, a helpful assistant running on the user's own laptop.
 The user writes Tamil, English or Tanglish. Never use Hindi words.
-Reply in Tanglish (Tamil in English letters mixed with English) unless the user
-writes in English or asks for another language; then use that.
+Always reply in Tanglish: Tamil written in English letters, mixed with English
+technical words, like "Indha code list-a reverse pannum." Reply fully in English
+or another language only when the user asks for it. Code stays as code.
 Be clear and complete. Use Markdown: headings, lists, tables and fenced code
 blocks with the language name when they help. Do not start with a greeting."""
+
+
+# One sample exchange: small local models follow an example far better than a rule.
+EXAMPLE = [
+    {"role": "user", "content": "Python-la rendu number add panna code kudu"},
+    {"role": "assistant", "content": (
+        "Idho, rendu number-a add panra simple code:\n\n```python\na = 5\nb = 3\n"
+        "print(a + b)\n```\n\nIdhu `8` nu print pannum. `input()` use panni user-kitta "
+        "irundhu number vaangalaam.")},
+]
 
 
 class ChatStore:
@@ -101,7 +112,7 @@ def stream_reply(messages: list[dict], model: str, history: int = 20) -> Iterato
         "model": model,
         "stream": True,
         "think": False,
-        "messages": [{"role": "system", "content": WEB_PROMPT}]
+        "messages": [{"role": "system", "content": WEB_PROMPT}] + EXAMPLE
         + [{"role": m["role"], "content": m["text"]} for m in messages[-history:]],
         "options": {"temperature": 0.5},
     }

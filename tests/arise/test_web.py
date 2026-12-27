@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 import threading
 import urllib.error
@@ -77,3 +78,18 @@ def test_chats_are_saved_and_streamed(tmp_path, monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_launcher_opens_loading_page_when_server_is_down(monkeypatch, tmp_path):
+    from openjarvis.arise import launcher
+
+    started, opened = [], []
+    monkeypatch.setattr(launcher, "port_open", lambda port=launcher.PORT: False)
+    monkeypatch.setattr(launcher, "start_server", lambda: started.append(1))
+    monkeypatch.setattr(launcher.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(launcher, "CHROME", [Path(__file__)])
+    monkeypatch.setattr(launcher.subprocess, "Popen", lambda cmd, **k: opened.append(cmd))
+    launcher.main()
+    assert started == [1]
+    assert any(a.startswith("--app=file:") for a in opened[0])
+    assert "http://127.0.0.1:8765/" in (tmp_path / "arise-loading.html").read_text(encoding="utf-8")

@@ -333,31 +333,9 @@ def run_all(model: str | None, no_whatsapp: bool, no_gmail: bool, port: int,
 
 @cli.command("app", help="Open the Arise desktop window (starts the website if needed).")
 def app() -> None:
-    import subprocess
-    import time
+    from openjarvis.arise import launcher
 
-    if not _port_open():
-        exe = Path(sys.executable).with_name("arise.exe")
-        # Only the website; 'arise run' (voice, WhatsApp, Claude) is started on purpose.
-        command = [str(exe), "web", "--no-browser"] if exe.exists() \
-            else [sys.executable, "-m", "openjarvis.cli", "web", "--no-browser"]
-        info = subprocess.STARTUPINFO()
-        info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-        info.wShowWindow = 7  # minimized, not focused
-        subprocess.Popen(
-            command, cwd=Path.home(), startupinfo=info,
-            creationflags=subprocess.CREATE_NEW_CONSOLE,
-        )
-        for _ in range(180):
-            if _port_open():
-                break
-            time.sleep(1)
-    url = f"http://127.0.0.1:{_PORT}"
-    chrome = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
-    if chrome.exists():
-        subprocess.Popen([str(chrome), f"--app={url}"])
-    else:
-        webbrowser.open(url)
+    launcher.main()
 
 
 @cli.command("mail-add", help="Save a mail account (asks for its app password).")
@@ -453,13 +431,13 @@ def install(no_startup: bool) -> None:
     icon_path = str(icon) if icon.exists() else r"C:\Windows\System32\SHELL32.dll,137"
     script = r"""
 $s = New-Object -ComObject WScript.Shell
-function Add-Link($path, $target, $args, $style) {
-  $l = $s.CreateShortcut($path); $l.TargetPath = $target; $l.Arguments = $args
+function Add-Link($path, $target, $arguments, $style) {
+  $l = $s.CreateShortcut($path); $l.TargetPath = $target; $l.Arguments = $arguments
   $l.WorkingDirectory = $env:USERPROFILE; $l.IconLocation = $env:ARISE_ICON
   $l.WindowStyle = $style; $l.Description = 'Arise voice assistant'; $l.Save()
 }
 $desk = [Environment]::GetFolderPath('Desktop')
-Add-Link (Join-Path $desk 'Arise.lnk') $env:ARISE_EXE 'app' 7
+Add-Link (Join-Path $desk 'Arise.lnk') $env:ARISE_PYW '-m openjarvis.arise.launcher' 1
 if ($env:ARISE_STARTUP -eq '1') {
   $up = [Environment]::GetFolderPath('Startup')
   Add-Link (Join-Path $up 'Arise.lnk') $env:ARISE_EXE 'run' 7
@@ -467,7 +445,8 @@ if ($env:ARISE_STARTUP -eq '1') {
 """
     import os
 
-    env = dict(os.environ, ARISE_EXE=str(exe), ARISE_ICON=icon_path,
+    pyw = Path(sys.executable).with_name("pythonw.exe")
+    env = dict(os.environ, ARISE_EXE=str(exe), ARISE_PYW=str(pyw), ARISE_ICON=icon_path,
                ARISE_STARTUP="0" if no_startup else "1")
     done = subprocess.run(["powershell", "-NoProfile", "-Command", script], env=env,
                           capture_output=True, text=True)
